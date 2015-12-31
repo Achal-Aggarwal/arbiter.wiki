@@ -45,21 +45,24 @@ Action types are the primary component of a configuration file.  These are defin
 Now let's look at an example action type:
 ```
   - tag: java
-    name: screamapillar
+    name: rollup
     configurationPosition: 2
-    properties: {"mapreduce.job.queuename": "${queueName}", "mapreduce.map.output.compress": "true"}
+    properties: {"mapreduce.job.queuename": "rollups"}
     defaultArgs: {
       job-tracker: ["${jobTracker}"],
       name-node: ["${nameNode}"],
-      main-class: ["com.etsy.oozie.Screamapillar"],
-      arg: ["--workflow-id", "${wf:id()}", "--recipient", "$$recipients$$", "--sender", "$$sender$$", "--env", "${cluster_env}"]
+      main-class: ["com.etsy.db.VerticaRollupRunner"],
+      arg: ["--file", "$$rollup_file$$", "--frequency", "$$frequency$$", "--category", "$$category$$", "--env", "${cluster_env}"]
+      defaultInterpolations: {
+        frequency: daily
+      }
     }
 ```
 1. `tag` is the XML tag name of this action type in the Oozie workflow XML.  This element is required.
 2. `name` is the name of this custom action type.  This will be used in the Arbiter workflow definitions, but will not appear in the generated XML.  This element is required.
 3. `configurationPosition` allows specifying where in the generated XML for this action type the `configuration` element should be placed.  It is optional, and if unspecified the configuration will be the first element.
 4. `properties` specifies configuration settings that should be applied to every action with this type.  It is optional.
-5. `defaultArgs` defines elements that should appear in the generated XML for every action of this type.  It is required.  Moreover, you can define properties that can be defined for an action of this type in the Arbiter workflow definition, such as `$$recipient$$` in this example.  These will be replaced with the values set in the workflow definition with the XML is generated.
+5. `defaultArgs` defines elements that should appear in the generated XML for every action of this type.  It is required.  Moreover, you can define properties that can be defined for an action of this type in the Arbiter workflow definition, such as `$$rollup_file$$` in this example.  These will be replaced with the values set in the workflow definition with the XML is generated.  You can set default values for these keys with `defaultInterpolations`, as with `$$frequency$$` in the example above.
 
 ### Kill Node Configuration
 You can also define how the kill node will look in the generated Oozie workflow XML.  There are two properties to do so:
