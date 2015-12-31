@@ -16,7 +16,10 @@ actionTypes:
       job-tracker: ["${jobTracker}"],
       name-node: ["${nameNode}"],
       main-class: ["com.etsy.db.VerticaRollupRunner"],
-      arg: ["--file", "$$rollup_file$$", "--frequency", "daily", "--category", "$$category$$", "--env", "${cluster_env}"]
+      arg: ["--file", "$$rollup_file$$", "--frequency", "$$frequency$$", "--category", "$$category$$", "--env", "${cluster_env}"]
+      defaultInterpolations: {
+        frequency: daily
+      }
     }
   - tag: sub-workflow
     name: sub-workflow
