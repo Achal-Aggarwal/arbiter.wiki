@@ -7,6 +7,22 @@ Here is an example configuration file for Arbiter:
 ---
 killName: kill
 killMessage: "Workflow $$name$$ has failed with msg: [${wf:errorMessage(wf:lastErrorNode())}]"
+global:
+  defaultArgs: {
+    job-tracker: ["${jobTracker}"],
+    name-node: ["${nameNode}"],
+  }
+  properties: {
+    oozie.launcher.mapred.job.queue.name: "${launchedQueueName}",
+    mapred.job.queue.name: "${queueName}"
+  }
+credentials:
+  - name: "hive2-cred"
+    type: "hive2"
+    properties: {
+      hive2.server.principal: "${hive2Principal}",
+      hive2.jdbc.url: "${hiveServer2Url}",
+    }
 actionTypes:
   - tag: java
     name: rollup
@@ -37,6 +53,24 @@ actionTypes:
       main-class: ["com.etsy.oozie.Screamapillar"],
       arg: ["--workflow-id", "${wf:id()}", "--recipient", "$$recipients$$", "--sender", "$$sender$$", "--env", "${cluster_env}"]
     }
+  - tag: hive2
+    name: hive2
+    cred: "hive2-cred"
+    retryMax: 3
+    retryInterval: 1
+    xmlns: uri:oozie:hive2-action:0.1
+    defaultArgs: {
+      job-xml: ["hive-config.xml"],
+      jdbc-url: ["${hiveServer2Url}"],
+      script: ["$$script$$"],
+      param: [
+        "user=${user}"
+      ]
+    }
+    properties: {
+      oozie.hive.defaults: "hive-config.xml"
+    }
+    configurationPosition: 1
 ```
 
 ### Action Type Configuration
