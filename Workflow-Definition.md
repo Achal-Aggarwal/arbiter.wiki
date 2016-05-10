@@ -39,7 +39,19 @@ actions:
     type: rollup
     rollup_file: transactional_lifecycle_email_stats.sql
     category: regular
-    dependencies: [] 
+    dependencies: []
+  - name: move-temp-to-final
+    type: fs
+    onlyIf: "${wf:conf('some.variable') eq 'false'}"
+    elem: {
+      delete: {path: "/foo/bar/final"},
+      move: {
+        source: "/bar/foo/temp",
+        target: "/foo/bar/final"
+      }
+    }
+    dependencies: []
+    forceError: kill   
 ```
 The `name` element is required and defines the name of the generated workflow.
 ### Error Handler
