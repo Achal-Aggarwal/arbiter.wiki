@@ -20,7 +20,8 @@ actions:
     rollup_file: zz_email_campaign_stats.sql
     category: regular
     dependencies: []
-  - name: trans_email_overview
+  - onlyIf: "import-trans-email eq true"
+    name: trans_email_overview
     type: rollup
     rollup_file: trans_email_overview.sql
     category: regular
